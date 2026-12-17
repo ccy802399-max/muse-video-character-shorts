@@ -1,82 +1,299 @@
----
-name: xiaoyu-video-director
-description: 人物短视频导演流水线：基准图锁脸防漂移、近景首帧图路线、反塑料感质感、镜头骨架布光、安全转向与微生理表演、六项质检、交付三样。做 10 秒 9:16 人物短视频（男友POV/自拍Vlog/时尚人像/舞蹈/古风）或复刻图片视频时使用。学了必须用上：生成前先读 references/ 笔记再写提示词。
----
+# Xiaoyu Video Director
 
-# 小雨视频导演（人物短视频流水线）
+- Produce one 10 second vertical short video at 720 by 1280 and 24fps, or replicate a source image or video at its measured timing.
 
-一条 10 秒、9:16、720×1280、24fps 人物短视频从选材到交付的完整流程。
-角色用基准图锁脸（定妆照：四视图+面部特写+眼/鼻唇/唇/耳特写，9:16 拼版上面部特写下全身正面）。
-**学了必须用上**：每次生成前先读 `references/` 里对应笔记再写提示词，不许凭记忆跳过。
+- Lock the face to the supplied reference sheet and change only the outfit and scene the task asks for.
 
-## 硬规则（不可违反）
+- Read the matching files in `references/` before you write any prompt.
 
-1. **五官只认基准图**：复刻/改编时原提示词的脸型、眼睛、鼻子、嘴唇、下巴等五官形态描写一律删掉不采。人物段只写锁定句+发型结构+当天服装：
-   「用首帧锁定同一张脸的骨相、脸型、眼距、眉形、眼型、鼻形、唇形，五官比例全程不变，不重新设计长相，具体特征全部以首帧为准。」
-   理由：文字与图像打架时模型更听文字，五官形态词把脸拉向训练集平均脸（变圆、变幼、下巴收尖都是这症状）。
-2. **对白全部取消**：只选无对白条目；带台词/双人对白/画外说话一律跳过不改编冒充。生成器台词会重复、画外男声会安到她嘴上、口型贴轨对不齐逐字——不赌。库抽完自己设计新题材（log 标注防重复）。
-3. **复刻无法生成也要给提示词**：被拒/失败/没额度时，仍交付可复制的完整提示词（存文件+全文贴聊天），不能只报失败。
-4. **交付三样齐全**：成片 + 六项质检记录 + 完整专业提示词（存文件发附件并全文贴聊天），缺一不算交付。
+- Treat notes that only sit on disk as unused.
 
-## 流程
+- Put every method you rely on into the prompt or the task text for that run.
 
-### 1. 选材
-- 先量硬数再写提示词：画幅、秒数、帧率、切点、BPM 先定死。
-- 避招牌密集场景（老街店招必乱码）；确要用走首帧图路线定死无招牌背景。
-- 服装每天随机，优先从资料库按季节抽（ai-pose-gallery SFW 服装库，编号记 log 防重复；古风抽中国历代仍过考据）；每一层衣服逐字写死，内搭不留空（留空会透出基准图衣服颜色）。
-- 表情写轻：忧郁只写一次，不叠加重词；笑写死「嘴角含一点笑，唇线闭合、不露齿」（原片核心露齿的复刻除外）。
+## Measure first
 
-### 2. 首帧图路线（近景/自拍/特写收尾必走）
-- 先用基准图出 9:16 首帧图（当天服装、场景、开场构图定死），验脸同一人、无文字、质感过关后才图生视频；首帧塑料感重就重出首帧，不带病进视频（精修脸会被全程继承）。
-- 全身/中景可直生，但人物段仍只写锁定句+发型结构+服装。
-- 转身/背影类先出侧面与背面定妆图验服装发型；首帧避开眨眼帧、模糊帧、水印、黑边。
-- 首帧构图选一套镜头骨架（见下），开场头顶留白写数字（如画高约 18%），自拍类写死「手机在镜头外、不入画」。
+- Measure the source before you write words for it.
 
-### 3. 提示词写法
-- **安全转向**：首帧鼻尖朝哪侧就只许往哪侧微转，严禁反向大转（未露出的半脸模型现编成默认脸=换脸来源）；正脸只 3–5° 偏移；结尾回首帧角度。
-- **非等间隔眨眼**：间隔 1.3–2.6 秒不等，短眨/浅眨/慢闭眼三型混用，时间点落整帧；特写拍点眼睛睁开直视，眨眼只在过渡拍。
-- **先后链**：视线先动→头滞后 0.15–0.25s→发梢配饰再晚 0.2–0.3s→停稳余势。解剖眨眼：上睑下落为主、双眼皮褶展平折起、重睁先露下部虹膜。
-- **表演行**：情绪转折写 2–4 个可观察线索（视线游移/呼吸起伏/唇线轻颤），不写情绪名；不对称克制笑（一侧唇角先提、对侧延迟、眼尾微窄，强度≤3 档）替代对称含笑。
-- **手部写死**：「全程只有两只手，每只五指完整；换手势时上一拍的手必须收走，不得残留第三只手」；手势舞收尾双脚原地、不探身不够镜头。
-- **固定机位**：男友 POV 写死「镜头全程固定机位、距离景别不变，结束景别与开场相同」，光写留白百分比压不住推镜。
-- **声音层显式写**：无对白、只有环境底噪；音乐不写进生成，卡点节奏写进声音层，后期剪映贴原声。
-- **负面词动态组装**：按首帧真实元素增删（无痣删「痣换位」只留「新增痣」，有发簪加「发簪变形」），正文锁定什么、负面禁什么失效，一一闭环；不整段抄黑名单稀释重点。
+- Probe width, height, exact duration and frame rate with `ffprobe`.
 
-### 4. 反塑料感（质感段）
-- 删黑名单：8K、超写实、hyperdetailed、masterpiece、flawless skin、perfect symmetry、studio lighting、airbrushed，及中文精修词：透亮底妆、皮肤细腻、水光唇、85mm 人像、电影感调色、无瑕、瓷肌。原文有则改编换掉，妆容降级（底妆薄、哑光唇带唇纹、眼线细不均匀）。
-- 换物理瑕疵词：手机实拍/随手抓拍、轻微手抖、毛孔、细绒毛、鼻尖油光、肤色不均匀、碎发飞发、眼下纹理、微血色、不均匀光、暗部噪点颗粒。光源写具体（阴天侧窗/暖黄台灯），不写影棚光空词。
-- 首帧过质感关后，视频段不再堆毛孔词（堆多会脏显老）。
+- Mark every cut point and the beat timing from the source itself.
 
-### 5. 镜头骨架与布光
-五套骨架只定机位距离视角：①前景斜切框景（失焦物斜切占三分之一，写「一截/斜切/失焦」）②半米高位斜拍（俯约 30°+写死受力点）③低机位仰拍（腰下约 40cm、人物放三分之一处）④侧前 45°（脸朝镜头视线落画外）⑤过肩半背（侧脸必须进画）。
-三层方向线：前景失焦斜切、中景三分点实焦、后景光源退远；三线不平行、不在脸上交叉、身后收拢。
-布光：单一主光写清方向色温、主补光比约 3:1、第二色温仅勾轮廓≤画面 10%、暗部保留层次不提亮，不加全局提亮/雾化/均匀漫射。
+- Keep the measured numbers unchanged when you adapt the prompt.
 
-### 6. 六项质检（不过不发）
-ffprobe 验 10 秒/720×1280/24fps；抽 1/5/9 秒+每个动作主拍帧，逐项核对：
-1. **脸**：抽帧与基准图并排拼对照图比对，不许凭印象；变圆/变幼/眼型变/下巴变尖变短，任一帧判不通过。
-2. **文字**：招牌屏幕无乱码，无可读文字。
-3. **推镜**：对比首尾景别，不越界推到特写（计划特写收尾除外）。
-4. **服装**：逐层一致，看版型图案密度不只看颜色；小件（腰带等）后段消失判失败。
-5. **手/肢体**：每帧≤两只手、五指完整，主拍帧必抽。
-6. **质感**：近景命中≥3 项真实皮肤信号（毛孔/细绒毛/油光/肤色不均匀/眼下纹理/碎发/唇纹）；光滑无毛孔、水光唇、假发感、全局发灰判不通过。后期加颗粒只救轻微塑料。
-不合格只收紧失败项重拍一次；仍不过或触发完整性检查跳下一条，一天最多换一次素材。质检记录写清六项结果与小瑕疵。
+- Write the real timeline into the prompt even when the model executes late.
 
-### 7. 后期与交付
-- 不烧标题；有清晰人声才加字幕、需修整才剪，无可加原样发，不为剪而剪。
-- 交付：成片 + 质检记录 + 提示词文件与全文 + 编号作者 + 建议标题标签；log 记日期编号路径结果防重复。
+- Fix late execution with structure such as a first frame, split segments or a tail frame continuation.
 
-## references/ 笔记索引（生成前按需读）
-- `half-of-snow-4repos-deep-NOTES.md`：防换脸去 AI 味四仓深挖（安全转向、眨眼先后链、锚点瘦身、表演行、不对称笑、摄像缺陷词）
-- `tanyalopezmila-anti-plastic-NOTES.md`：反塑料感黑名单与物理瑕疵词
-- `imagifly-camera-skeletons-NOTES.md`：五套镜头骨架、三层方向线、布光防发灰
-- `zhouluobo-10-camera-recipes-NOTES.md`：10 张运镜配方卡+100 分镜运镜
-- `lonely-dance-lab-ai-video-guide-NOTES.md`：ai-camera-director（先首帧、一段一运镜、四段式、重拍诊断）
-- `cinematic-references-NOTES.md`：电影感参考站方法（剧照/运镜字典/收尾技法）
-- `opennana-prompt-gallery-NOTES.md`：首帧图构图光线提示词参考
-- `apimodels-muse-video-prompts-NOTES.md`：205 条实测提示词库 patterns（CC-BY-4.0，引用署名）
-- `ai-pose-gallery-NOTES.md`：姿势/服装参考库用法（只用 SFW、只参考不下载）
-- `pose-db-02-NOTES.md`：288 姿势目录（只文字参考，不下载图片）
+## Lock the face to the reference
 
-## 来源署名
-方法提炼自：@half_of_snow 帖及 liangdabiao/realistic-portrait-video、AtlasCloudAI/awesome-seedance-2.5-prompts-skills、zhouwei713/facial-expression-prompting、vargHQ/skills；@TanyaLopezmila 反塑料感长文；@ImagiflyAI 镜头骨架长文；@zhouluobo 运镜卡与长文；lonely-dance-lab/ai-video-guide；apimodels/muse-video-prompts（CC-BY-4.0）；ai-pose-gallery.anhao.app；POSE-DB-02。只读提炼，未执行任何仓库代码；引用原提示词须署名原作者。
+- Delete every face shape, eye shape, nose, lip and chin description from the source prompt.
+
+- Never repeat facial morphology words in the person paragraph.
+
+- Write only the lock sentence, the hair structure and the outfit of the day in the person paragraph.
+
+- Use this lock sentence for the first frame route: 「用首帧锁定同一张脸的骨相、脸型、眼距、眉形、眼型、鼻形、唇形，五官比例全程不变，不重新设计长相，具体特征全部以首帧为准。」
+
+- Keep outfit layers and hairstyle structure because the reference does not decide those.
+
+- Treat the older replication templates that repeat a face description word for word as overridden by this rule.
+
+- Treat any older advice to dub dialogue later with a lip sync tool as overridden by the dialogue rule below.
+
+## Choose material with no dialogue
+
+- Skip every entry that carries spoken lines, two person dialogue or off screen speech.
+
+- Do not adapt a dialogue entry by pretending it has no dialogue.
+
+- Move to the next dialogue free entry when a chosen entry turns out to carry dialogue.
+
+- Design a new topic yourself when the library of dialogue free entries runs out.
+
+- Record the new topic in the run log so it is not drawn again.
+
+- Keep the mouth closed with a light smile in generated shots.
+
+- Keep the teeth hidden unless the source moment itself is a teeth showing laugh and the user asked for a strict replication.
+
+- Pick the outfit of the day at random by season from the standard outfit collection when no outfit is fixed by the source.
+
+- Record the outfit number in the run log so the same outfit is not drawn twice.
+
+- Check any historical outfit against period accuracy before use.
+
+## Build the first frame first
+
+- Use the first frame route for close ups, selfies and shots that end on a face close up.
+
+- Generate the 9:16 first frame from the reference sheet with the outfit, scene and opening framing fixed.
+
+- Check the first frame for the same person, clean background text and passing texture before you generate video from it.
+
+- Regenerate the first frame when its face looks polished or plastic.
+
+- Never carry a polished face into video because the video inherits it for the whole clip.
+
+- Generate side and back reference stills first when the person turns, shows a profile or turns away.
+
+- Verify outfit cut and hair outline on those stills before you generate video.
+
+- Avoid blink frames, blur frames, watermarks, stickers, subtitles and black bars at every segment start.
+
+- Write the opening headroom as a number such as headroom near 18 percent of frame height.
+
+- Write that a selfie phone stays outside the frame when the shot is a selfie.
+
+## Write the prompt
+
+- Write every visible clothing layer in full, including the inner layer.
+
+- Leave no layer open for the reference outfit to show through.
+
+- Write the hands rule in full: only two hands in frame, five complete fingers on each hand, and the previous gesture hand leaves before the next gesture appears.
+
+- Write the hand rule for a gesture dance ending as feet staying in place and no reaching toward the lens.
+
+- Fix the camera in place for boyfriend point of view shots.
+
+- Write that distance and framing stay unchanged and the ending framing matches the opening framing.
+
+- Turn the head only toward the side the nose already points to.
+
+- Keep a front face within about 3 to 5 degrees of the camera.
+
+- Return to the first frame angle at the end of a turn.
+
+- Space blinks unevenly between about 1.3 and 2.6 seconds and mix short, shallow and slow blinks.
+
+- Keep the eyes open and looking at the lens on close up beats.
+
+- Put blinks only on transition beats away from close ups.
+
+- Write a blink as the upper lid falling mainly, the eyelid crease flattening and folding, and the lower iris showing first on reopening.
+
+- Move the gaze first, then the head after about 0.15 to 0.25 seconds, then hair and accessories after another 0.2 to 0.3 seconds.
+
+- Let motion settle with a small residue instead of stopping hard.
+
+- Write an emotion change as two to four visible cues such as gaze drift, breathing rise or a slight lip line tremble.
+
+- Use an uneven restrained smile with one lip corner lifting first instead of a symmetric smile.
+
+- Keep the smile strength low and the lips closed.
+
+- Write a subdued emotion such as melancholy once and never stack intensifiers on it.
+
+- Give a close up emotion shot about one emotion turn every 3 seconds, roughly three turns in 10 seconds.
+
+- Halve every expression amplitude: write a slight lip corner lift, never a radiant smile.
+
+- Cap cheek colour at a barely visible flush in the positive wording, and always ban blush clumping into patches in the negative list.
+
+- Keep the subject still moving subtly on the final frame; a frozen or vacant last half second fails QC.
+
+- Build the negative list from elements actually present in the first frame.
+
+- Pair every locked positive element with its matching negative ban.
+
+- Delete generic negative words that match nothing in the frame.
+
+- Write the sound layer in every prompt as no dialogue and only ambient room or street sound.
+
+- Keep music out of the generation prompt and add the original track later in editing.
+
+- Cut a run longer than 10 seconds at cut points and continue each next segment from the tail frame of the previous segment.
+
+## Keep texture real
+
+- Delete polished quality words from source prompts, including 8K, hyperdetailed, masterpiece, flawless skin, studio lighting and airbrushed.
+
+- Delete polished Chinese beauty words from source prompts, including dewy base makeup, fine skin texture praise, glossy lips, 85mm portrait feel and cinematic colour grading praise.
+
+- Replace polished words with physical facts such as a phone snapshot feel, slight hand shake, visible pores, fine facial hair, natural shine on the nose, uneven skin tone, stray hairs, fine under eye texture and a faint blood colour.
+
+- Name one concrete light source with its direction and colour temperature.
+
+- Keep dark areas dark with slight noise instead of lifting the whole frame.
+
+- Downgrade makeup to thin base that still shows skin, matte lips with lip lines, thin uneven eyeliner and sparse natural lashes.
+
+- Stop adding pore words to the video prompt after the first frame has passed the texture check.
+
+## Frame the shot
+
+- Pick one camera skeleton before you write the framing paragraph.
+
+- Use a foreground diagonal crop for boyfriend point of view, look back and over shoulder shots.
+
+- Use a half metre high diagonal shot tilted down about 30 degrees for sofa and bed edge selfies and write the support point the subject rests on.
+
+- Use a low angle shot from about waist height for street fashion shots.
+
+- Use a side front 45 degree shot when the face looks at the lens and the gaze falls outside the frame.
+
+- Use an over shoulder half back shot only when the side face stays in frame.
+
+- Stack foreground, subject and background in three layers with lines that are not parallel.
+
+- Keep every layer line off the face and let the lines converge behind the subject.
+
+- Write one main light with direction and colour temperature.
+
+- Keep the main to fill ratio near 3 to 1.
+
+- Keep any second colour temperature to a rim effect on no more than about 10 percent of the frame.
+
+- Avoid signage dense streets unless the first frame fixes a clean background with no readable signs.
+
+## Run six item QC
+
+- Probe the finished file with `ffprobe` and confirm duration, size and frame rate before you judge frames.
+
+- Extract frames at 1, 5 and 9 seconds and at every main gesture or action beat.
+
+- Build a side by side comparison image of the extracted face frames next to the reference face.
+
+- Judge the face item from that comparison image and never from memory.
+
+- Fail the face item when any frame looks rounder, younger, different in eye shape or different in chin shape.
+
+- Fail the text item when any sign, screen or plaque shows garbled or readable text.
+
+- Compare opening and ending framing and fail the camera item when the shot pushes in beyond the planned framing.
+
+- Fail the outfit item when any layer, pattern density, sleeve, button row or small piece such as a belt differs from the prompt or disappears.
+
+- Fail the hands item when a frame shows more than two hands, extra fingers, missing fingers or a leftover hand from the previous gesture.
+
+- Fail the texture item on a close up when fewer than three real skin signals are visible.
+
+- Count pores, fine facial hair, natural nose shine, uneven skin tone, under eye texture, stray hairs and lip lines as real skin signals.
+
+- Fail the texture item for a smooth pore free face, glossy lips, wig like hair or a globally lifted grey frame.
+
+- Tighten only the failed item in the prompt and reshoot once.
+
+- Skip to the next entry when the reshoot still fails or generation hits an integrity check.
+
+- Try at most two entries in one run.
+
+- Write the six results and every minor flaw into the QC record.
+
+## Deliver three parts together
+
+- Send the passed video, the QC record and the full usable prompt together in every delivery.
+
+- Save the full prompt to a file and attach that file.
+
+- Paste the full prompt text in the chat so the user can copy it directly.
+
+- Give the prompt even when generation fails, is refused or runs out of quota.
+
+- Never report only a failure without the prompt.
+
+- Add the entry number, title and original author when the material comes from a library.
+
+- Suggest one posting title and a small set of tags.
+
+- Record date, entry, file path and result in the run log.
+
+- Apply no title burn in during editing.
+
+- Add subtitles only when clear speech is present and the text matches it.
+
+- Ship the original file unchanged when no subtitle or trim is needed.
+
+## Available connectors
+
+- [Fish Audio](~/workspace/custom-connectors/custom.fish-audio/CONNECTOR.md) for narration synthesis when the user asks for narration. Dialogue dubbing for generated character video stays paused.
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+
+## Websites
+
+- [AI Pose Gallery](https://ai-pose-gallery.anhao.app/) for seasonal outfit and pose reference. Carry only the chosen outfit number and description into the prompt. Verify the outfit is in the standard collection before use and keep historical outfits within period accuracy.
+
+## Alternatives for better results
+
+- Reshoot with only the failed paragraph tightened when one QC item fails and the rest matches the plan.
+
+- Switch to the next dialogue free entry when a reshoot fails or an integrity check stops generation.
+
+- Fix a signage heavy scene with a verified clean first frame instead of relying on negative words alone.
+
+- Use grain and reduced sharpening in editing only for slight plastic feel, and reshoot when the plastic feel is strong.
+
+## Sources
+
+- Credit the original author whenever a library entry or a source prompt is used.
+
+- Credit the apimodels prompt library as CC-BY-4.0 and name its entry author in the delivery.
+
+- Credit the method sources named in the reference notes when their method is applied.
+
+## References
+
+- Open `references/half-of-snow-4repos-deep-NOTES.md` with `muse.read` for safe turning, blink timing, the gaze lag chain, performance cues, uneven smiles and camera defect words.
+
+- Open `references/tanyalopezmila-anti-plastic-NOTES.md` with `muse.read` for the polished word blacklist and physical texture words.
+
+- Open `references/imagifly-camera-skeletons-NOTES.md` with `muse.read` for the five camera skeletons, three layer lines and single main light rules.
+
+- Open `references/zhouluobo-10-camera-recipes-NOTES.md` with `muse.read` for camera movement recipes.
+
+- Open `references/lonely-dance-lab-ai-video-guide-NOTES.md` with `muse.read` for first frame first, one main camera move per segment and reshoot diagnosis.
+
+- Open `references/cinematic-references-NOTES.md` with `muse.read` for stills based tone, light and composition reference.
+
+- Open `references/opennana-prompt-gallery-NOTES.md` with `muse.read` for first frame composition and light wording reference.
+
+- Open `references/apimodels-muse-video-prompts-NOTES.md` with `muse.read` for the tested prompt library patterns.
+
+- Open `references/ai-pose-gallery-NOTES.md` with `muse.read` for seasonal outfit and pose reference rules.
+
+- Open `references/pose-db-02-NOTES.md` with `muse.read` for the pose catalogue used when the user gives no pose number.
+
+- Open `references/iamrichfree-microexpression-NOTES.md` with `muse.read` for the eye, lip corner and breathing layers and the four quantified disciplines merged 2026-12-17.
